@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Carta Digital</title>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-outer: #09090b;
+      --bg-app: #121215;
+      --bg-card: #1c1c21;
+      --accent: #f59e0b;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border: #27272a;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 450px;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 90px;
+    }
+
+    /* ==================== ESPACIO SUPERIOR PARA LOGO ==================== */
+    .logo-header {
+      padding: 20px 16px 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--bg-app);
+    }
+
+    .logo-placeholder {
+      width: 140px;
+      height: 64px;
+      border-radius: 16px;
+      border: 1.5px dashed var(--border);
+      background-color: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      overflow: hidden;
+    }
+
+    .logo-placeholder img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* ==================== BARRA DE OPCIONES DESPLAZABLE ==================== */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(18, 18, 21, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .tabs-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 16px 6px;
+      cursor: grab;
+      scrollbar-width: thin;
+      scrollbar-color: #3f3f46 transparent;
+    }
+
+    .tabs-scroll:active {
+      cursor: grabbing;
+    }
+
+    .tabs-scroll::-webkit-scrollbar {
+      height: 3px;
+    }
+
+    .tabs-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .tabs-scroll::-webkit-scrollbar-thumb {
+      background-color: #3f3f46;
+      border-radius: 99px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 15px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+
+    .tab-btn.pedidos-tab {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--text-main);
+    }
+
+    .tab-btn.pedidos-tab.active {
+      background-color: var(--accent);
+      color: #000;
+    }
+
+    .tab-badge {
+      background-color: var(--accent);
+      color: #000;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .tab-btn.active .tab-badge {
+      background-color: #000;
+      color: var(--accent);
+    }
+
+    /* ==================== SECCIONES Y TARJETAS DE PRODUCTO ==================== */
+    .menu-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .category-section {
+      scroll-margin-top: 64px;
+    }
+
+    .category-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .items-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .product-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .product-img {
+      width: 82px;
+      height: 82px;
+      border-radius: 12px;
+      object-fit: cover;
+      background-color: #27272a;
+      flex-shrink: 0;
+    }
+
+    .product-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .product-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .product-price {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Controles de Cantidad */
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-qty {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--accent);
+      color: #000;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-qty.minus {
+      background-color: #2e2e36;
+      color: var(--text-main);
+    }
+
+    .qty-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    /* ==================== VISTA DE PEDIDOS (PESTAÑA PEDIDOS) ==================== */
+    .orders-view {
+      display: none;
+      padding: 20px 16px;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .orders-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .empty-orders {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-orders .material-symbols-rounded {
+      font-size: 44px;
+      color: #3f3f46;
+      margin-bottom: 8px;
+    }
+
+    .order-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .order-item-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .order-item-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .order-item-sub {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .order-summary-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .order-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .btn-submit-order {
+      width: 100%;
+      background-color: var(--success);
+      color: #000;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-submit-order:active {
+      opacity: 0.85;
+    }
+
+    /* ==================== BARRA FLOTANTE INFERIOR ==================== */
+    .cart-bar-wrapper {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 418px;
+      z-index: 30;
+      display: none;
+    }
+
+    .cart-bar {
+      background-color: var(--accent);
+      color: #000;
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      border: none;
+      width: 100%;
+    }
+
+    .cart-badge {
+      background-color: #000;
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    
+    <!-- Espacio superior reservado para el Logo -->
+    <header class="logo-header">
+      <div class="logo-placeholder">
+        <!-- Reemplazar este bloque por: <img src="logo.png" alt="Logo"> -->
+        <span class="material-symbols-rounded" style="font-size:24px; color:var(--accent);">sports_bar</span>
+        <span>Tu Logo</span>
+      </div>
+    </header>
+
+    <!-- Barra de Categorías + Pedidos (Desplazable) -->
+    <nav class="sticky-nav">
+      <div class="tabs-scroll" id="category-tabs"></div>
+    </nav>
+
+    <!-- Listado de Productos (Vista Carta) -->
+    <main class="menu-content" id="menu-container"></main>
+
+    <!-- Vista Pedidos (Pestaña Pedidos) -->
+    <section class="orders-view" id="orders-container">
+      <h2 class="category-title">
+        <span class="material-symbols-rounded" style="color:var(--accent);">receipt_long</span>
+        Pedidos
+      </h2>
+      <div id="orders-list-wrapper"></div>
+    </section>
+
+    <!-- Barra Flotante Inferior -->
+    <div class="cart-bar-wrapper" id="cart-bar-wrapper">
+      <button type="button" class="cart-bar" onclick="openOrdersTab()">
+        <div>
+          <span class="cart-badge" id="cart-count">0</span>
+          <span>Ver pedidos</span>
+        </div>
+        <span id="cart-total">$0</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN GENERAL Y DATOS
+    // =========================================================================
+    const WHATSAPP_NUMERO = "5493420000000";
+
+    // Imagen SVG embebida de respaldo ("Sin imagen") en caso de que un ítem no tenga foto o falle la carga
+    const PLACEHOLDER_SIN_IMAGEN = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+        <rect width="200" height="200" fill="#27272a"/>
+        <rect x="8" y="8" width="184" height="184" rx="16" fill="none" stroke="#3f3f46" stroke-width="2" stroke-dasharray="6 6"/>
+        <text x="100" y="96" font-family="sans-serif" font-size="16" font-weight="700" fill="#a1a1aa" text-anchor="middle">SIN</text>
+        <text x="100" y="118" font-family="sans-serif" font-size="16" font-weight="700" fill="#a1a1aa" text-anchor="middle">IMAGEN</text>
+      </svg>`
+    );
+
+    const CATEGORIAS = [
+      {
+        id: "cervezas",
+        nombre: "Cervezas",
+        items: [
+          { id: "pinta-ipa", nombre: "Pinta IPA Argenta", desc: "Intensa, notas cítricas y amargor equilibrado. 500ml.", precio: 4500, img: "https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=200&q=80" },
+          { id: "pinta-honey", nombre: "Pinta Honey", desc: "Suave, refrescante con un toque dulce de miel pura.", precio: 4200, img: "https://images.unsplash.com/photo-1571613316887-6f8d5cbf7ef7?w=200&q=80" },
+          { id: "pinta-scottish", nombre: "Pinta Scottish", desc: "Cerveza roja maltosa con notas a caramelo tostado.", precio: 4300, img: "https://images.unsplash.com/photo-1566633806327-68e152aaf26d?w=200&q=80" },
+          { id: "cerveza-litro", nombre: "Cerveza por Litro", desc: "Botella de 1 litro bien fría (Rubia, Roja o Negra) para compartir.", precio: 7800, img: "https://images.unsplash.com/photo-1608270586620-248524c67de9?w=200&q=80" }
+        ]
+      },
+      {
+        id: "gaseosas-aguas",
+        nombre: "Gaseosas y Aguas",
+        items: [
+          { id: "gaseosa-500", nombre: "Gaseosa 500 ml", desc: "Línea Coca-Cola, Sprite o Fanta bien helada.", precio: 2500, img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=200&q=80" },
+          { id: "gaseosa-litro", nombre: "Gaseosa 1 Litro", desc: "Botella de vidrio o descartable de 1L para compartir en la mesa.", precio: 4400, img: "https://images.unsplash.com/photo-1581006852262-e4307cf6283a?w=200&q=80" },
+          { id: "limonada", nombre: "Limonada Menta y Jengibre", desc: "Jarra o vaso grande súper refrescante.", precio: 3500, img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=200&q=80" },
+          { id: "agua", nombre: "Agua Mineral 500ml", desc: "Con o sin gas.", precio: 2200, img: "https://images.unsplash.com/photo-1560023907-5f339617ea30?w=200&q=80" }
+        ]
+      },
+      {
+        id: "tragos",
+        nombre: "Tragos",
+        items: [
+          { id: "fernet", nombre: "Fernet con Coca", desc: "Vaso de 750ml con mucho hielo y medida justa.", precio: 5500, img: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=200&q=80" },
+          { id: "gin-tonic", nombre: "Gin Tonic Clásico", desc: "Gin artesanal, agua tónica, rodaja de limón y enebro.", precio: 5800, img: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=200&q=80" },
+          { id: "cynar-pomelo", nombre: "Cynar Julep con Pomelo", desc: "Clásico santafesino con Cynar, jugo de pomelo, menta fresca y azúcar negra.", precio: 5600, img: "https://images.unsplash.com/photo-1536935338788-846bb9981813?w=200&q=80" },
+          { id: "campari-naranja", nombre: "Campari con Naranja", desc: "Aperitivo bien fresco con jugo de naranja recién exprimido y hielo.", precio: 5400, img: "https://images.unsplash.com/photo-1560512823-829485b8bf24?w=200&q=80" },
+          { id: "vermu-soda", nombre: "Vermú Rosso con Soda", desc: "Vermú artesanal, golpe de soda de sifón, rodaja de naranja y aceituna.", precio: 4900, img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=200&q=80" },
+          { id: "pomelada-sin", nombre: "Pomelada Santafesina (Sin Alcohol)", desc: "Jugo natural de pomelo rosado, menta, almíbar y soda bien fría.", precio: 4100, img: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=200&q=80" },
+          { id: "mocktail-naranja", nombre: "Tónica & Naranja Especiada (Sin Alcohol)", desc: "Agua tónica, jugo de naranja natural, romero y rodaja deshidratada.", precio: 4200, img: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=200&q=80" },
+          { id: "mojito-virgen", nombre: "Mojito de Río (Sin Alcohol)", desc: "Lima fresca machacada, hojas de menta, azúcar mascabo y soda.", precio: 4000, img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=200&q=80" }
+        ]
+      },
+      {
+        id: "para-picar",
+        nombre: "Para Picar",
+        items: [
+          { id: "tabla-fiambres", nombre: "Tabla de Quesos, Fiambres y Milanesas", desc: "Selección de quesos, fiambres, bocaditos de milanesa, aceitunas y papas fritas.", precio: 16500, img: "https://images.unsplash.com/photo-1541529086526-db283c563270?w=200&q=80" },
+          { id: "papas-cheddar", nombre: "Papas con Cheddar y Panceta", desc: "Porción abundante para compartir con verdeo fresco.", precio: 7800, img: "https://images.unsplash.com/photo-1585109649139-366815a0d713?w=200&q=80" },
+          { id: "bastones", nombre: "Bastones de Muzzarella", desc: "8 unidades rebozadas acompañadas de salsa fileto.", precio: 7200, img: "https://images.unsplash.com/photo-1548340748-6d2b7d7da280?w=200&q=80" }
+        ]
+      },
+      {
+        id: "burgers",
+        nombre: "Burgers & Sandwiches",
+        items: [
+          { id: "burger-doble", nombre: "Doble Smash Clásica", desc: "Doble medallón, cheddar x4, cebolla crispy y salsa de la casa. Con papas.", precio: 9900, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&q=80" },
+          { id: "lomito", nombre: "Lomito Completo", desc: "Bife de lomo, jamón, queso, huevo, lechuga, tomate y mayonesa casera.", precio: 11500, img: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=200&q=80" },
+          { id: "sandwich-simple", nombre: "Sándwich Simple", desc: "Pan de miga o pebete a elección con jamón cocido o queso.", precio: 3800, img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=200&q=80" },
+          { id: "sandwich-mixto", nombre: "Sándwich Mixto", desc: "Clásico de jamón cocido natural y queso de máquina.", precio: 4600, img: "https://images.unsplash.com/photo-1550507992-eb63ffee0847?w=200&q=80" },
+          { id: "sandwich-triple", nombre: "Sándwich Triple", desc: "Tres capas de pan de miga con jamón, queso, tomate y huevo o lechuga.", precio: 6200, img: "https://images.unsplash.com/photo-1567234669003-dce7a7a88821?w=200&q=80" },
+          { id: "tostado", nombre: "Tostado Mixto", desc: "Pan de miga dorado a la plancha con abundante jamón y queso derretido.", precio: 5400, img: "https://images.unsplash.com/photo-1525351484163-7529414342d8?w=200&q=80" },
+          { id: "carlito", nombre: "Carlito Clásico", desc: "Tostado tradicional santafesino de miga con jamón, queso y ketchup.", precio: 5600, img: "https://images.unsplash.com/photo-1481070414801-51fd732d7184?w=200&q=80" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO Y LÓGICA DE LA APP
+    // =========================================================================
+    let cart = {};
+    let currentTab = CATEGORIAS[0].id;
+
+    const formatPrice = (num) => "$" + num.toLocaleString("es-AR");
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("category-tabs");
+      const { totalItems } = getCartSummary();
+
+      const catButtons = CATEGORIAS.map(cat => `
+        <button type="button" class="tab-btn ${currentTab === cat.id ? 'active' : ''}" data-target="${cat.id}" onclick="selectCategoryTab('${cat.id}')">
+          ${cat.nombre}
+        </button>
+      `).join("");
+
+      const pedidosButton = `
+        <button type="button" class="tab-btn pedidos-tab ${currentTab === 'pedidos' ? 'active' : ''}" data-target="pedidos" onclick="openOrdersTab()">
+          Pedidos
+          ${totalItems > 0 ? `<span class="tab-badge">${totalItems}</span>` : ''}
+        </button>
+      `;
+
+      tabsEl.innerHTML = catButtons + pedidosButton;
+    }
+
+    function renderMenu() {
+      const menuEl = document.getElementById("menu-container");
+
+      menuEl.innerHTML = CATEGORIAS.map(cat => `
+        <div class="category-section" id="cat-${cat.id}">
+          <h3 class="category-title">${cat.nombre}</h3>
+          <div class="items-grid">
+            ${cat.items.map(item => {
+              const qty = cart[item.id] || 0;
+              const imgSrc = (item.img && item.img.trim() !== "") ? item.img : PLACEHOLDER_SIN_IMAGEN;
+              return `
+                <div class="product-card">
+                  <img
+                    src="${imgSrc}"
+                    alt="${item.nombre}"
+                    class="product-img"
+                    loading="lazy"
+                    onerror="this.onerror=null; this.src=PLACEHOLDER_SIN_IMAGEN;"
+                  >
+                  <div class="product-info">
+                    <div class="product-name">${item.nombre}</div>
+                    <div class="product-desc">${item.desc}</div>
+                    <div class="product-bottom">
+                      <span class="product-price">${formatPrice(item.precio)}</span>
+                      <div class="qty-controls" id="ctrl-${item.id}">
+                        ${renderQtyButtons(item.id, qty)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderOrdersView() {
+      const wrapper = document.getElementById("orders-list-wrapper");
+      const { lines, totalPrice } = getCartSummary();
+
+      if (lines.length === 0) {
+        wrapper.innerHTML = `
+          <div class="orders-card empty-orders">
+            <span class="material-symbols-rounded">shopping_bag</span>
+            <p style="font-weight:700; color:var(--text-main); margin-bottom:4px;">Todavía no agregaste ítems</p>
+            <p style="font-size:0.84rem;">Elegí productos de las categorías para armar tu pedido.</p>
+          </div>
+        `;
+        return;
+      }
+
+      wrapper.innerHTML = `
+        <div class="orders-card" style="margin-bottom: 14px;">
+          ${lines.map(item => `
+            <div class="order-item-row">
+              <div class="order-item-details">
+                <div class="order-item-title">${item.nombre}</div>
+                <div class="order-item-sub">${formatPrice(item.subtotal)}</div>
+              </div>
+              <div class="qty-controls">
+                <button type="button" class="btn-qty minus" onclick="changeQty('${item.id}', -1)">−</button>
+                <span class="qty-value">${item.qty}</span>
+                <button type="button" class="btn-qty" onclick="changeQty('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="order-summary-box">
+          <div class="order-total-row">
+            <span>Total</span>
+            <span style="color:var(--accent);">${formatPrice(totalPrice)}</span>
+          </div>
+          <button type="button" class="btn-submit-order" onclick="sendWhatsAppOrder()">
+            <span class="material-symbols-rounded">check_circle</span>
+            Realizar pedido
+          </button>
+        </div>
+      `;
+    }
+
+    function renderQtyButtons(itemId, qty) {
+      if (qty === 0) {
+        return `<button type="button" class="btn-qty" onclick="changeQty('${itemId}', 1)">+</button>`;
+      }
+      return `
+        <button type="button" class="btn-qty minus" onclick="changeQty('${itemId}', -1)">−</button>
+        <span class="qty-value">${qty}</span>
+        <button type="button" class="btn-qty" onclick="changeQty('${itemId}', 1)">+</button>
+      `;
+    }
+
+    function selectCategoryTab(catId) {
+      currentTab = catId;
+      document.getElementById("orders-container").style.display = "none";
+      document.getElementById("menu-container").style.display = "flex";
+      renderTabs();
+      centerActiveTab();
+      updateCartUI();
+
+      const target = document.getElementById("cat-" + catId);
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function openOrdersTab() {
+      currentTab = "pedidos";
+      document.getElementById("menu-container").style.display = "none";
+      document.getElementById("orders-container").style.display = "flex";
+      renderTabs();
+      centerActiveTab();
+      renderOrdersView();
+      updateCartUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function centerActiveTab() {
+      const activeBtn = document.querySelector(".tab-btn.active");
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function changeQty(itemId, delta) {
+      const current = cart[itemId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete cart[itemId];
+      } else {
+        cart[itemId] = next;
+      }
+
+      const ctrl = document.getElementById("ctrl-" + itemId);
+      if (ctrl) ctrl.innerHTML = renderQtyButtons(itemId, next);
+
+      renderTabs();
+      if (currentTab === "pedidos") {
+        renderOrdersView();
+      }
+      updateCartUI();
+    }
+
+    function getCartSummary() {
+      let totalItems = 0;
+      let totalPrice = 0;
+      const lines = [];
+
+      CATEGORIAS.forEach(cat => {
+        cat.items.forEach(item => {
+          const qty = cart[item.id] || 0;
+          if (qty > 0) {
+            totalItems += qty;
+            totalPrice += item.precio * qty;
+            lines.push({ ...item, qty, subtotal: item.precio * qty });
+          }
+        });
+      });
+
+      return { totalItems, totalPrice, lines };
+    }
+
+    function updateCartUI() {
+      const { totalItems, totalPrice } = getCartSummary();
+      const wrapper = document.getElementById("cart-bar-wrapper");
+
+      if (totalItems > 0 && currentTab !== "pedidos") {
+        wrapper.style.display = "block";
+        document.getElementById("cart-count").textContent = totalItems;
+        document.getElementById("cart-total").textContent = formatPrice(totalPrice);
+      } else {
+        wrapper.style.display = "none";
+      }
+    }
+
+    function sendWhatsAppOrder() {
+      const { lines, totalPrice } = getCartSummary();
+      if (lines.length === 0) return;
+
+      let msg = `Hola! Quiero realizar el siguiente pedido:\n\n`;
+      lines.forEach(l => {
+        msg += `• ${l.qty}x ${l.nombre} (${formatPrice(l.subtotal)})\n`;
+      });
+      msg += `\n*Total:* ${formatPrice(totalPrice)}`;
+
+      const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    function enableDragScroll() {
+      const slider = document.getElementById("category-tabs");
+      let isDown = false;
+      let startX;
+      let scrollLeft;
+
+      slider.addEventListener("mousedown", (e) => {
+        isDown = true;
+        startX = e.pageX - slider.offsetLeft;
+        scrollLeft = slider.scrollLeft;
+      });
+      slider.addEventListener("mouseleave", () => { isDown = false; });
+      slider.addEventListener("mouseup", () => { isDown = false; });
+      slider.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - slider.offsetLeft;
+        const walk = (x - startX) * 1.5;
+        slider.scrollLeft = scrollLeft - walk;
+      });
+    }
+
+    // Inicializar
+    renderTabs();
+    renderMenu();
+    enableDragScroll();
+  </script>
+</body>
+</html>
